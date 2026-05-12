@@ -1,0 +1,45 @@
+name: doc-processor-pipeline
+version: "1.0"
+sources:
+  - id: docs
+    type: file
+    config:
+      path: ./data/docs
+      format: txt
+      recursive: true
+transforms:
+  - id: clean
+    type: text_clean
+    input: docs
+    config:
+      remove_empty: true
+      strip_whitespace: true
+      normalize_unicode: true
+      remove_extra_whitespace: true
+  - id: extract
+    type: text_extract
+    input: clean
+    config:
+      keywords:
+        - important
+        - note
+        - warning
+        - TODO
+        - FIXME
+      patterns:
+        email: "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}"
+        url: "https?://[^\\s]+"
+sinks:
+  - id: output
+    type: file
+    input: extract
+    config:
+      path: ./output/doc_processor.csv
+      format: csv
+quality:
+  rules:
+    - type: not_empty
+      field: content
+    - type: min_length
+      field: content
+      value: 5

@@ -1,0 +1,38 @@
+name: web-crawler-pipeline
+version: "1.0"
+sources:
+  - id: pages
+    type: web
+    config:
+      urls:
+        - https://example.com
+      extract_text: true
+      timeout: 30
+transforms:
+  - id: clean
+    type: text_clean
+    input: pages
+    config:
+      remove_empty: true
+      strip_whitespace: true
+      remove_extra_whitespace: true
+  - id: chunk
+    type: text_chunk
+    input: clean
+    config:
+      chunk_size: 1000
+      overlap: 100
+sinks:
+  - id: output
+    type: file
+    input: chunk
+    config:
+      path: ./output/web_content.jsonl
+      format: jsonl
+quality:
+  rules:
+    - type: not_empty
+      field: content
+    - type: min_length
+      field: content
+      value: 20

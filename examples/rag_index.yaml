@@ -1,0 +1,37 @@
+name: rag-index-pipeline
+version: "1.0"
+sources:
+  - id: docs
+    type: file
+    config:
+      path: ./data/docs
+      format: markdown
+      recursive: true
+transforms:
+  - id: chunk
+    type: text_chunk
+    input: docs
+    config:
+      chunk_size: 500
+      overlap: 50
+  - id: clean
+    type: text_clean
+    input: chunk
+    config:
+      remove_empty: true
+      strip_whitespace: true
+      normalize_unicode: true
+sinks:
+  - id: output
+    type: file
+    input: clean
+    config:
+      path: ./output/rag_index.jsonl
+      format: jsonl
+quality:
+  rules:
+    - type: not_empty
+      field: content
+    - type: min_length
+      field: content
+      value: 10
